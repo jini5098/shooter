@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>초능력 서바이벌: 에볼루션 (버그 픽스)</title>
     <meta name="description" content="초능력 서바이벌: 에볼루션 — 초능력 히어로로 몰려오는 적을 버티는 네온 서바이벌 슈터. 레벨업마다 능력 선택.">
     <link rel="canonical" href="https://jini5098.github.io/shooter/">
@@ -27,8 +27,9 @@
             --sniper: #ff00ff; --nova: #adff2f; --shadow: #9900ff;
             --venom: #00ff00; --blade: #00bfff; --titan: #ff8c00;
         }
-        body { margin: 0; overflow: hidden; background-color: #0b0b1a; color: white; font-family: 'Segoe UI', sans-serif; user-select: none; }
-        canvas { display: block; width: 100vw; height: 100vh; }
+        html, body { height: 100%; }
+        body { margin: 0; overflow: hidden; background-color: #0b0b1a; color: white; font-family: 'Segoe UI', sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; touch-action: none; }
+        canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
         .hidden { display: none !important; }
 
         /* 공통 화면 UI */
@@ -79,14 +80,43 @@
         .upgrade-card p { font-size: 16px; color: #ddd; }
 
         /* 인게임 UI */
-        #ui-top-left { position: absolute; top: 20px; left: 20px; pointer-events: none; z-index: 5; }
-        #ui-bottom-left { position: absolute; bottom: 20px; left: 20px; pointer-events: none; z-index: 5; }
+        #ui-top-left { position: absolute; top: calc(20px + env(safe-area-inset-top)); left: calc(20px + env(safe-area-inset-left)); pointer-events: none; z-index: 5; }
+        #ui-bottom-left { position: absolute; bottom: calc(20px + env(safe-area-inset-bottom)); left: calc(20px + env(safe-area-inset-left)); pointer-events: none; z-index: 5; }
+        body.touch #ui-bottom-left { display: none; }
         #level-text { font-size: 28px; font-weight: bold; text-shadow: 0 0 10px #fff; margin-bottom: 5px; }
         #kill-text { font-size: 18px; color: #ccc; margin-bottom: 10px; }
         .bar-bg { width: 300px; height: 15px; background-color: #333; border: 2px solid #555; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
         #xp-bar-fill { width: 0%; height: 100%; transition: width 0.2s ease-out; }
         #skill-text { font-size: 16px; font-weight: bold; margin-bottom: 5px; color: #fff; text-shadow: 0 0 5px #fff; }
         #skill-bar-fill { width: 100%; height: 100%; background: #fff; transition: width 0.1s linear; }
+
+        /* ---------- 모바일 터치 조작 ---------- */
+        #touch-ui { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+        #joy-base { position: absolute; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 50%; border: 2px solid rgba(0,229,255,.45); background: radial-gradient(circle, rgba(0,229,255,.12), rgba(0,229,255,.03) 70%, transparent); box-shadow: 0 0 24px rgba(0,229,255,.25), inset 0 0 18px rgba(0,229,255,.12); opacity: 0; transition: opacity .12s; }
+        #joy-base.on { opacity: 1; }
+        #joy-knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9ff8ff, #00c8e0 70%); box-shadow: 0 0 18px rgba(0,229,255,.8); }
+        #skill-btn { position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); width: 92px; height: 92px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: #1a1a2e; color: #fff; font-family: inherit; font-weight: bold; font-size: 13px; line-height: 1.25; pointer-events: auto; touch-action: none; box-shadow: 0 0 18px rgba(0,0,0,.6); }
+        #skill-btn .ring { position: absolute; inset: -2px; border-radius: 50%; background: conic-gradient(rgba(255,255,255,.85) calc(var(--p, 0) * 1%), rgba(255,255,255,.10) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); }
+        #skill-btn .lbl { position: relative; display: block; text-shadow: 0 0 8px #000; }
+        #skill-btn.ready { box-shadow: 0 0 22px rgba(0,229,255,.75), inset 0 0 16px rgba(0,229,255,.35); border-color: #7ff4ff; }
+        #skill-btn:active { transform: scale(.96); }
+        #pause-btn { position: absolute; right: calc(16px + env(safe-area-inset-right)); top: calc(16px + env(safe-area-inset-top)); width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(10,10,24,.6); color: #fff; font-size: 16px; line-height: 1; pointer-events: auto; touch-action: none; }
+        #touch-hint { position: absolute; left: 50%; top: calc(50% + 96px); transform: translateX(-50%); width: max-content; max-width: 86vw; text-align: center; font-size: 13px; line-height: 1.6; color: #cfe9ff; background: rgba(8,10,24,.72); border: 1px solid rgba(120,180,255,.28); border-radius: 12px; padding: 8px 14px; opacity: 1; transition: opacity .5s; }
+        #touch-hint.gone { opacity: 0; }
+
+        /* 레벨업·캐릭터 선택: 좁은 화면 대응 */
+        @media (max-width: 700px) {
+            .screen { overflow-y: auto; padding: calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom)); }
+            .upgrade-container { flex-direction: column; width: 100%; max-width: 330px; gap: 12px; }
+            .upgrade-card { width: 100%; box-sizing: border-box; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+            .upgrade-card h3 { font-size: 19px; margin: 0; }
+            .upgrade-card p { font-size: 14px; margin: 0; text-align: right; }
+            .char-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; max-height: none; padding: 4px; }
+            .char-card { padding: 12px 8px; }
+            .char-card h2 { font-size: 15px; margin: 0 0 4px; white-space: nowrap; }
+            .char-card p { font-size: 11px; height: auto; margin: 0 0 8px; }
+            .skill-desc { font-size: 10.5px; padding: 4px; }
+        }
     </style>
 </head>
 <body>
@@ -152,6 +182,15 @@
         <button class="btn" onclick="location.reload()">처음으로 돌아가기</button>
     </div>
 
+    <div id="pause-screen" class="screen hidden" style="background: rgba(0,0,0,.72);">
+        <h1 style="font-size: clamp(26px, 8vw, 42px); margin-bottom: 8px;">PAUSED</h1>
+        <p style="color:#aaa; margin:0 0 24px; font-size:15px;">잠시 쉬는 중</p>
+        <div style="display:flex; flex-direction:column; gap:4px; width:100%; align-items:center;">
+            <button class="btn" onclick="togglePause(false)" style="background:#0055ff; min-width:200px;">계속하기</button>
+            <button class="btn" onclick="location.reload()" style="min-width:200px;">처음으로</button>
+        </div>
+    </div>
+
     <!-- 🛠️ 버그 수정: 누락되어 있던 인게임 UI 요소를 HTML 본문에 추가했습니다! -->
     <div id="ui-top-left" class="hidden">
         <div id="level-text">LEVEL 1</div>
@@ -171,15 +210,31 @@
 
     <canvas id="gameCanvas"></canvas>
 
+    <!-- 모바일 터치 조작 -->
+    <div id="touch-ui" class="hidden">
+        <div id="joy-base"><div id="joy-knob"></div></div>
+        <button id="skill-btn" aria-label="궁극기"><span class="ring"></span><span class="lbl">궁극기<br><b id="skill-cd" style="font-weight:normal;font-size:11px;opacity:.85;">준비</b></span></button>
+        <button id="pause-btn" aria-label="일시정지">❚❚</button>
+        <div id="touch-hint">왼쪽을 끌면 이동 · 오른쪽을 누르면 그쪽으로 자동 발사</div>
+    </div>
+
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
+        let VIEW_W = 0, VIEW_H = 0;
+        const DPR = Math.min(window.devicePixelRatio || 1, 3);
         function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            VIEW_W = window.innerWidth;
+            VIEW_H = window.innerHeight;
+            canvas.width = Math.round(VIEW_W * DPR);
+            canvas.height = Math.round(VIEW_H * DPR);
+            canvas.style.width = VIEW_W + 'px';
+            canvas.style.height = VIEW_H + 'px';
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         }
         window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
         resizeCanvas(); 
 
         const uiScreens = {
@@ -187,6 +242,7 @@
             charSelect: document.getElementById('char-select-screen'),
             levelUp: document.getElementById('level-up-screen'),
             gameOver: document.getElementById('game-over'),
+            pause: document.getElementById('pause-screen'),
             inGameTop: document.getElementById('ui-top-left'),
             inGameBottom: document.getElementById('ui-bottom-left')
         };
@@ -207,7 +263,7 @@
         let chosenCharType = 'basic'; 
         
         const keys = { w: false, a: false, s: false, d: false };
-        let mouse = { x: canvas.width/2, y: canvas.height/2, isDown: false };
+        let mouse = { x: VIEW_W/2 + 120, y: VIEW_H/2, isDown: false };
 
         window.addEventListener('keydown', (e) => { 
             if(keys.hasOwnProperty(e.key.toLowerCase())) keys[e.key.toLowerCase()] = true; 
@@ -217,6 +273,118 @@
         window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
         window.addEventListener('mousedown', () => mouse.isDown = true);
         window.addEventListener('mouseup', () => mouse.isDown = false);
+
+        // ---------- 모바일 터치 조작 (왼쪽 드래그 = 이동, 오른쪽 누르기 = 조준+자동발사) ----------
+        const isTouch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+        const touchMove = { active: false, x: 0, y: 0 };
+        const aimTouch = { active: false };
+        let joyId = null, aimId = null;
+        const joyBase = document.getElementById('joy-base');
+        const joyKnob = document.getElementById('joy-knob');
+        const skillBtn = document.getElementById('skill-btn');
+        const skillCd = document.getElementById('skill-cd');
+        const pauseBtn = document.getElementById('pause-btn');
+        const touchUi = document.getElementById('touch-ui');
+        const touchHint = document.getElementById('touch-hint');
+        const JOY_RADIUS = 52;
+        let joyOrigin = { x: 0, y: 0 };
+        let hintTimer = null;
+
+        if (isTouch) {
+            document.body.classList.add('touch');
+            document.querySelectorAll('.skill-desc').forEach(el => { el.innerText = el.innerText.replace('SPACE', '궁극기'); });
+        }
+
+        function playingNow() { return !isGameOver && !isPaused; }
+
+        function releaseControls() {
+            joyId = null; aimId = null;
+            touchMove.active = false; touchMove.x = 0; touchMove.y = 0;
+            aimTouch.active = false; mouse.isDown = false;
+            joyBase.classList.remove('on');
+            Object.keys(keys).forEach(k => keys[k] = false);
+        }
+
+        function togglePause(force) {
+            if (isGameOver) return;
+            if (!uiScreens.levelUp.classList.contains('hidden')) return;
+            const next = (typeof force === 'boolean') ? force : !isPaused;
+            if (next === isPaused) return;
+            isPaused = next;
+            if (next) {
+                uiScreens.pause.classList.remove('hidden');
+                releaseControls();
+            } else {
+                uiScreens.pause.classList.add('hidden');
+                releaseControls();
+            }
+        }
+
+        if (isTouch) {
+            window.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse') return;
+                if (!playingNow()) return;
+                if (e.target.closest('button, .screen')) return;
+                const leftZone = e.clientX < VIEW_W * 0.5;
+                if (leftZone && joyId === null) {
+                    joyId = e.pointerId;
+                    joyOrigin = { x: e.clientX, y: e.clientY };
+                    joyBase.style.left = e.clientX + 'px';
+                    joyBase.style.top = e.clientY + 'px';
+                    joyKnob.style.transform = 'translate(0px, 0px)';
+                    joyBase.classList.add('on');
+                    touchMove.active = true; touchMove.x = 0; touchMove.y = 0;
+                    touchHint.classList.add('gone');
+                    e.preventDefault();
+                } else if (!leftZone && aimId === null) {
+                    aimId = e.pointerId;
+                    mouse.x = e.clientX; mouse.y = e.clientY; mouse.isDown = true;
+                    aimTouch.active = true;
+                    touchHint.classList.add('gone');
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            window.addEventListener('pointermove', (e) => {
+                if (e.pointerId === joyId) {
+                    let dx = e.clientX - joyOrigin.x, dy = e.clientY - joyOrigin.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > JOY_RADIUS) { dx = dx / dist * JOY_RADIUS; dy = dy / dist * JOY_RADIUS; }
+                    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+                    const mag = Math.min(1, dist / JOY_RADIUS);
+                    if (dist < 8) { touchMove.x = 0; touchMove.y = 0; }
+                    else { touchMove.x = (dx / (dist || 1)) * mag; touchMove.y = (dy / (dist || 1)) * mag; }
+                    e.preventDefault();
+                } else if (e.pointerId === aimId) {
+                    mouse.x = e.clientX; mouse.y = e.clientY;
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            const endPointer = (e) => {
+                if (e.pointerId === joyId) {
+                    joyId = null; touchMove.active = false; touchMove.x = 0; touchMove.y = 0;
+                    joyBase.classList.remove('on');
+                } else if (e.pointerId === aimId) {
+                    aimId = null; aimTouch.active = false; mouse.isDown = false;
+                }
+            };
+            window.addEventListener('pointerup', endPointer);
+            window.addEventListener('pointercancel', endPointer);
+            window.addEventListener('contextmenu', (e) => { if (isTouch) e.preventDefault(); });
+
+            skillBtn.addEventListener('pointerdown', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                if (playingNow()) useSkill();
+            });
+            pauseBtn.addEventListener('pointerdown', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                togglePause();
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && playingNow()) togglePause(true);
+            });
+        }
 
         const charData = {
             basic: { emoji: '😎', color: '#ffffff', speed: 5, radius: 18, fireRate: 20, projSpeed: 10, projDamage: 1.5, projRadius: 6, projLifespan: 100, bulletType: 'single', skillCooldownMax: 300 },
@@ -297,7 +465,7 @@
             uiScreens.inGameTop.classList.remove('hidden'); 
             uiScreens.inGameBottom.classList.remove('hidden');
             
-            player = { x: canvas.width/2, y: canvas.height/2, maxHp: 100, hp: 100, iFrames: 0, charType: chosenCharType, shootCooldown: 0, skillCooldown: 0, isInvincible: false, fireRateBuff: 1, ...charData[chosenCharType] };
+            player = { x: VIEW_W/2, y: VIEW_H/2, maxHp: 100, hp: 100, iFrames: 0, charType: chosenCharType, shootCooldown: 0, skillCooldown: 0, isInvincible: false, fireRateBuff: 1, ...charData[chosenCharType] };
             
             bars.xpFill.style.background = player.color; bars.xpFill.style.boxShadow = `0 0 15px ${player.color}`;
             bars.skillText.style.color = player.color; bars.skillFill.style.background = player.color;
@@ -305,6 +473,13 @@
             projectiles = []; enemies = []; particles = []; floatingTexts = [];
             level = 1; xp = 0; xpToNextLevel = 10; kills = 0; frameCount = 0; spawnRate = 150; 
             isGameOver = false; isPaused = false;
+            releaseControls();
+            if (isTouch) {
+                touchUi.classList.remove('hidden');
+                touchHint.classList.remove('gone');
+                clearTimeout(hintTimer);
+                hintTimer = setTimeout(() => touchHint.classList.add('gone'), 4200);
+            }
             
             updateUI(); 
             animate();
@@ -335,7 +510,7 @@
                     ctx.fillStyle = 'rgba(173, 255, 47, 0.5)'; ctx.beginPath(); ctx.arc(player.x, player.y, 300, 0, Math.PI*2); ctx.fill(); break;
                 case 'blade': 
                     for(let i=0; i<16; i++) { const a = (Math.PI*2/16)*i; projectiles.push(new Projectile(player.x, player.y, player.projRadius, player.color, {x:Math.cos(a)*20, y:Math.sin(a)*20}, player.projDamage*2, 20)); } break;
-                case 'blaze': enemies.forEach(e => { e.hp -= 20; floatingTexts.push(new FloatingText(e.x, e.y, '20', '#ff0')); }); ctx.fillStyle = 'rgba(255,50,0,0.5)'; ctx.fillRect(0,0,canvas.width,canvas.height); break;
+                case 'blaze': enemies.forEach(e => { e.hp -= 20; floatingTexts.push(new FloatingText(e.x, e.y, '20', '#ff0')); }); ctx.fillStyle = 'rgba(255,50,0,0.5)'; ctx.fillRect(0,0,VIEW_W,VIEW_H); break;
                 case 'frost': enemies.forEach(e => { e.status = 'frozen'; e.statusTimer = 180; }); break;
                 case 'volt': player.fireRateBuff = 3; setTimeout(() => player.fireRateBuff = 1, 5000); break;
                 case 'sniper': for(let i=0; i<10; i++) { const a = angle + (Math.random()-0.5)*0.5; projectiles.push(new Projectile(player.x, player.y, player.projRadius, player.color, {x:Math.cos(a)*20, y:Math.sin(a)*20}, 15, 100)); } break;
@@ -396,16 +571,21 @@
             if (isPaused) return;
 
             frameCount++;
-            ctx.fillStyle = 'rgba(11, 11, 26, 0.4)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(11, 11, 26, 0.4)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-            if (keys.w && player.y > player.radius) player.y -= player.speed;
-            if (keys.s && player.y < canvas.height - player.radius) player.y += player.speed;
+            if (keys.s && player.y < VIEW_H - player.radius) player.y += player.speed;
             if (keys.a && player.x > player.radius) player.x -= player.speed;
-            if (keys.d && player.x < canvas.width - player.radius) player.x += player.speed;
+            if (keys.d && player.x < VIEW_W - player.radius) player.x += player.speed;
+
+            // 터치 조이스틱 (아날로그)
+            if (touchMove.active) {
+                player.x += touchMove.x * player.speed;
+                player.y += touchMove.y * player.speed;
+            }
 
             // 🛠️ 버그 수정: 대시 스킬 사용 시 맵 밖으로 나가는 현상 방지용 제한 로직 추가
-            player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
-            player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+            player.x = Math.max(player.radius, Math.min(VIEW_W - player.radius, player.x));
+            player.y = Math.max(player.radius, Math.min(VIEW_H - player.radius, player.y));
 
             if(player.iFrames > 0) player.iFrames--;
             if (player.iFrames > 0 && frameCount % 10 < 5) ctx.globalAlpha = 0.3;
@@ -426,13 +606,32 @@
             ctx.fillStyle = '#555'; ctx.fillRect(player.x - 20, player.y + 25, 40, 6);
             ctx.fillStyle = '#0f0'; ctx.fillRect(player.x - 20, player.y + 25, 40 * (player.hp / player.maxHp), 6);
 
+            if (aimTouch.active) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255,255,255,.28)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([6, 8]);
+                ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.strokeStyle = 'rgba(255,255,255,.7)';
+                ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 15, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 2.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+                ctx.restore();
+            }
+
             if (player.skillCooldown > 0) {
                 player.skillCooldown--;
                 bars.skillFill.style.width = `${(1 - (player.skillCooldown / player.skillCooldownMax)) * 100}%`;
                 bars.skillText.innerText = "궁극기 충전 중...";
             } else {
                 bars.skillFill.style.width = "100%";
-                bars.skillText.innerText = "궁극기 준비 완료! (SPACE)";
+                bars.skillText.innerText = isTouch ? "궁극기 준비 완료!" : "궁극기 준비 완료! (SPACE)";
+            }
+            if (isTouch && skillBtn) {
+                const pct = player.skillCooldown > 0 ? (1 - player.skillCooldown / player.skillCooldownMax) * 100 : 100;
+                skillBtn.style.setProperty('--p', pct.toFixed(1));
+                skillBtn.classList.toggle('ready', player.skillCooldown <= 0);
+                skillCd.textContent = player.skillCooldown > 0 ? Math.ceil(player.skillCooldown / 60) + '초' : '준비';
             }
 
             if (player.shootCooldown > 0) player.shootCooldown--;
@@ -450,8 +649,8 @@
 
             if (frameCount % spawnRate === 0) {
                 const r = Math.random()*10+10;
-                const eX = Math.random() < 0.5 ? (Math.random()<0.5?-r:canvas.width+r) : Math.random()*canvas.width;
-                const eY = Math.random() < 0.5 ? Math.random()*canvas.height : (Math.random()<0.5?-r:canvas.height+r);
+                const eX = Math.random() < 0.5 ? (Math.random()<0.5?-r:VIEW_W+r) : Math.random()*VIEW_W;
+                const eY = Math.random() < 0.5 ? Math.random()*VIEW_H : (Math.random()<0.5?-r:VIEW_H+r);
                 const enemySpeed = (Math.random() * 1 + 0.5) + (level * 0.1);
                 const enemyHp = 2 + (level * 1.5);
                 enemies.push(new Enemy(eX, eY, r, `hsl(${Math.random()*360},80%,50%)`, enemySpeed, enemyHp));
@@ -462,7 +661,7 @@
 
             projectiles.forEach((proj, pIndex) => {
                 proj.update();
-                if(proj.lifespan <= 0 || proj.x < -100 || proj.x > canvas.width+100 || proj.y < -100 || proj.y > canvas.height+100) projectiles.splice(pIndex, 1);
+                if(proj.lifespan <= 0 || proj.x < -100 || proj.x > VIEW_W+100 || proj.y < -100 || proj.y > VIEW_H+100) projectiles.splice(pIndex, 1);
             });
 
             for (let i = enemies.length - 1; i >= 0; i--) {
@@ -477,6 +676,7 @@
                         isGameOver = true;
                         document.getElementById('final-stats').innerText = `레벨: ${level} | 물리친 적: ${kills}`;
                         uiScreens.inGameTop.classList.add('hidden'); uiScreens.inGameBottom.classList.add('hidden');
+                        if (isTouch) { touchUi.classList.add('hidden'); releaseControls(); }
                         uiScreens.gameOver.classList.remove('hidden');
                         return;
                     }
